@@ -27,6 +27,7 @@ type ParcelService struct {
 }
 
 func NewParcelService(store ParcelStore) ParcelService {
+
 	return ParcelService{store: store}
 }
 
@@ -37,7 +38,7 @@ func (s ParcelService) Register(client int, address string) (Parcel, error) {
 		Address:   address,
 		CreatedAt: time.Now().UTC().Format(time.RFC3339),
 	}
-
+	//добавляем посылку в БД
 	id, err := s.store.Add(parcel)
 	if err != nil {
 		return parcel, err
@@ -51,6 +52,7 @@ func (s ParcelService) Register(client int, address string) (Parcel, error) {
 	return parcel, nil
 }
 
+// выводим посылки конкретного клиента
 func (s ParcelService) PrintClientParcels(client int) error {
 	parcels, err := s.store.GetByClient(client)
 	if err != nil {
@@ -66,6 +68,8 @@ func (s ParcelService) PrintClientParcels(client int) error {
 
 	return nil
 }
+
+// переводим посылку в следующий статус
 
 func (s ParcelService) NextStatus(number int) error {
 	parcel, err := s.store.Get(number)
@@ -97,9 +101,12 @@ func (s ParcelService) Delete(number int) error {
 }
 
 func main() {
-	// настройте подключение к БД
+	db, err := sql.Open("sqlite", "tracker.db")
+	if err != nil {
+		fmt.Println(err)
+	}
 
-	store := // создайте объект ParcelStore функцией NewParcelStore
+	store := NewParcelStore(db) // создайте объект ParcelStore функцией NewParcelStore
 	service := NewParcelService(store)
 
 	// регистрация посылки
